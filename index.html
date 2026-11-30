@@ -27,37 +27,25 @@
             transition: 0.3s;
         }
         .google-btn:hover { background: #f0f0f0; }
-        .google-btn img { width: 20px; }
+        .google-btn img { width: 20px; height: 20px; }
         
-        /* واجهة المستخدم بعد الدخول */
-        #userProfile {
-            display: none; flex-direction: column; align-items: center;
-        }
-        #userProfile img {
-            width: 80px; height: 80px; border-radius: 50%; border: 3px solid #3b82f6;
-            margin-bottom: 15px;
-        }
-        #logoutBtn {
-            margin-top: 20px; background: #ef4444; color: white; border: none;
-            padding: 10px 20px; border-radius: 10px; cursor: pointer;
-            font-family: 'Readex Pro', sans-serif;
-        }
+        #userProfile { display: none; flex-direction: column; align-items: center; }
+        #userProfile img { width: 80px; height: 80px; border-radius: 50%; border: 3px solid #3b82f6; margin-bottom: 15px; }
+        #logoutBtn { margin-top: 20px; background: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-family: 'Readex Pro', sans-serif; }
     </style>
 </head>
 <body>
 
     <div class="login-container">
-        <!-- قسم تسجيل الدخول -->
         <div id="loginSection">
             <h1>🏢 مجمعات النجف</h1>
             <p>سجل دخولك لتتمكن من إضافة تقييمك للمجمعات السكنية</p>
             <button id="googleLoginBtn" class="google-btn">
-                <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg" alt="G">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="G">
                 تسجيل الدخول بواسطة Google
             </button>
         </div>
 
-        <!-- قسم الملف الشخصي بعد الدخول -->
         <div id="userProfile">
             <img id="userPhoto" src="" alt="الصورة">
             <h2 id="userName">أهلاً بك</h2>
@@ -66,13 +54,11 @@
         </div>
     </div>
 
-    <!-- سكربتات Firebase (حديثة) -->
     <script type="module">
-        // 1. استيراد أدوات Firebase
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-        // 2. حط الإعدادات اللي نسختها من Firebase هنا 👇
+        // 🚨 تأكد إنك لاصق الكود مالتك هنا بالضبط من Firebase
         // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 // TODO: Add SDKs for Firebase products that you want to use
@@ -91,52 +77,46 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
-        // 3. تشغيل Firebase
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const provider = new GoogleAuthProvider();
+        try {
+            const app = initializeApp(firebaseConfig);
+            const auth = getAuth(app);
+            const provider = new GoogleAuthProvider();
 
-        // 4. عناصر الواجهة
-        const loginBtn = document.getElementById('googleLoginBtn');
-        const loginSection = document.getElementById('loginSection');
-        const userProfile = document.getElementById('userProfile');
-        const userName = document.getElementById('userName');
-        const userEmail = document.getElementById('userEmail');
-        const userPhoto = document.getElementById('userPhoto');
-        const logoutBtn = document.getElementById('logoutBtn');
+            const loginBtn = document.getElementById('googleLoginBtn');
+            const loginSection = document.getElementById('loginSection');
+            const userProfile = document.getElementById('userProfile');
+            const userName = document.getElementById('userName');
+            const userEmail = document.getElementById('userEmail');
+            const userPhoto = document.getElementById('userPhoto');
+            const logoutBtn = document.getElementById('logoutBtn');
 
-        // 5. دالة تسجيل الدخول
-        loginBtn.addEventListener('click', () => {
-            signInWithPopup(auth, provider)
-                .then((result) => {
-                    console.log("تم الدخول بنجاح", result.user);
-                }).catch((error) => {
-                    console.error("خطأ في الدخول:", error.message);
-                    alert("حدث خطأ أثناء الدخول: " + error.message);
-                });
-        });
+            loginBtn.addEventListener('click', () => {
+                signInWithPopup(auth, provider)
+                    .then((result) => {
+                        console.log("تم الدخول بنجاح");
+                    }).catch((error) => {
+                        // هذا التنبيه راح يطلعلك إذا في مشكلة
+                        alert("خطأ في الدخول: " + error.message);
+                    });
+            });
 
-        // 6. دالة تسجيل الخروج
-        logoutBtn.addEventListener('click', () => {
-            signOut(auth);
-        });
+            logoutBtn.addEventListener('click', () => { signOut(auth); });
 
-        // 7. مراقبة حالة المستخدم (هل هو مسجل دخول أو لا؟)
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                // المستخدم مسجل دخول
-                loginSection.style.display = 'none';
-                userProfile.style.display = 'flex';
-                
-                userName.innerText = user.displayName;
-                userEmail.innerText = user.email;
-                userPhoto.src = user.photoURL || 'https://via.placeholder.com/80';
-            } else {
-                // المستخدم غير مسجل
-                loginSection.style.display = 'block';
-                userProfile.style.display = 'none';
-            }
-        });
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    loginSection.style.display = 'none';
+                    userProfile.style.display = 'flex';
+                    userName.innerText = user.displayName;
+                    userEmail.innerText = user.email;
+                    userPhoto.src = user.photoURL || 'https://via.placeholder.com/80';
+                } else {
+                    loginSection.style.display = 'block';
+                    userProfile.style.display = 'none';
+                }
+            });
+        } catch (error) {
+            alert("حدث خطأ في إعدادات Firebase، تأكد من نسخ كود firebaseConfig بشكل صحيح: \n" + error.message);
+        }
     </script>
 </body>
 </html>
