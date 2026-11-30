@@ -15,11 +15,7 @@
                 extend: {
                     fontFamily: { sans: ['Readex Pro', 'sans-serif'] },
                     colors: {
-                        najaf: {
-                            bg: '#0a1018', card: '#131c2a', cardHover: '#182436',
-                            border: '#1f2a37', primary: '#3b82f6', primaryHover: '#2563eb',
-                            gold: '#fbbf24', muted: '#8b98a5'
-                        }
+                        najaf: { bg: '#0a1018', card: '#131c2a', cardHover: '#182436', border: '#1f2a37', primary: '#3b82f6', primaryHover: '#2563eb', gold: '#fbbf24', muted: '#8b98a5' }
                     }
                 }
             }
@@ -51,9 +47,11 @@
                 </div>
             </div>
             <div class="flex items-center gap-2 sm:gap-3">
-                <button onclick="openAddCompoundModal()" class="bg-najaf-card hover:bg-najaf-cardHover text-white border border-najaf-border px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-2">
+                <!-- زر إضافة مجمع (يظهر فقط للمدير) -->
+                <button id="adminAddBtn" onclick="openAddCompoundModal()" class="hidden bg-najaf-card hover:bg-najaf-cardHover text-white border border-najaf-border px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition flex items-center gap-2">
                     <i class="fa-solid fa-plus text-najaf-primary"></i><span class="hidden md:inline">إضافة مجمع</span>
                 </button>
+                
                 <div id="authLoggedOut" class="flex items-center gap-2">
                     <button onclick="openAuthModal()" class="bg-najaf-primary hover:bg-najaf-primaryHover text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition shadow-lg shadow-blue-500/25 flex items-center gap-2">
                         <i class="fa-solid fa-right-to-bracket"></i><span>تسجيل الدخول</span>
@@ -76,18 +74,18 @@
             <div class="text-center max-w-3xl mx-auto mb-8">
                 <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-najaf-primary/10 text-najaf-primary border border-najaf-primary/20 mb-4"><i class="fa-solid fa-location-dot"></i> محافظة النجف الأشرف - العراق</span>
                 <h2 class="text-2xl sm:text-4xl font-bold text-white mb-3 leading-snug">اكتشف وقارن أفضل <span class="text-najaf-primary">المجمعات السكنية</span> في النجف</h2>
-                <p class="text-sm sm:text-base text-najaf-muted">اطّلع على تقييمات السكان الحقيقية للخدمات، الكهرباء، الأمن، والأسعار قبل اتخاذ قرار السكن أو الاستثمار.</p>
+                <p class="text-sm sm:text-base text-najaf-muted">اطّلع على تقييمات السكان الحقيقية للخدمات، الكهرباء، الأمن، والأسعار.</p>
             </div>
             <div class="bg-najaf-card border border-najaf-border p-4 rounded-2xl shadow-xl max-w-5xl mx-auto">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
                     <div class="lg:col-span-5 relative">
                         <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-najaf-muted"></i>
-                        <input type="text" id="searchInput" oninput="applyFilters()" placeholder="ابحث باسم المجمع أو المميزات..." class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl py-3 pr-11 pl-4 text-sm text-white placeholder-najaf-muted outline-none transition">
+                        <input type="text" id="searchInput" oninput="applyFilters()" placeholder="ابحث باسم المجمع..." class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl py-3 pr-11 pl-4 text-sm text-white placeholder-najaf-muted outline-none transition">
                     </div>
                     <div class="lg:col-span-3 relative">
                         <i class="fa-solid fa-map-pin absolute right-4 top-1/2 -translate-y-1/2 text-najaf-muted"></i>
                         <select id="districtFilter" onchange="applyFilters()" class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl py-3 pr-10 pl-4 text-sm text-white outline-none transition appearance-none cursor-pointer">
-                            <option value="all">جميع المناطق والأحياء</option>
+                            <option value="all">جميع المناطق</option>
                             <option value="طريق المطار">طريق المطار</option>
                             <option value="حي الوفاء">حي الوفاء</option>
                             <option value="بحر النجف">بحر النجف</option>
@@ -123,7 +121,7 @@
                 <h3 class="text-lg font-bold text-white">المجمعات السكنية المتاحة</h3>
                 <span id="compoundsCountBadge" class="bg-najaf-card border border-najaf-border text-najaf-primary text-xs font-bold px-2.5 py-1 rounded-lg">0</span>
             </div>
-            <div class="text-xs text-najaf-muted flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>تحديث مباشر</span></div>
+            <div class="text-xs text-najaf-muted flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>تحديث مباشر من السحابة</span></div>
         </div>
         <div id="loadingGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div class="bg-najaf-card border border-najaf-border rounded-2xl h-96 animate-pulse"></div>
@@ -134,18 +132,17 @@
         <div id="emptyState" class="hidden text-center py-16 bg-najaf-card border border-najaf-border rounded-2xl">
             <div class="text-5xl mb-4">🏘️</div>
             <h4 class="text-xl font-bold text-white mb-2">لا توجد مجمعات مطابقة</h4>
-            <p class="text-sm text-najaf-muted mb-6">جرب تغيير كلمات البحث أو إعادة ضبط الفلاتر.</p>
-            <button onclick="resetFilters()" class="bg-najaf-primary hover:bg-najaf-primaryHover text-white px-6 py-2.5 rounded-xl text-sm font-medium transition">عرض جميع المجمعات</button>
+            <button onclick="resetFilters()" class="bg-najaf-primary hover:bg-najaf-primaryHover text-white px-6 py-2.5 rounded-xl text-sm font-medium transition mt-4">عرض الكل</button>
         </div>
     </main>
 
     <footer class="border-t border-najaf-border bg-najaf-card/40 py-6 px-4 mt-12">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-najaf-muted">
             <div class="flex items-center gap-2"><span class="text-base">🏢</span><span>مجمعات النجف © 2026</span></div>
-            <div>جميع التقييمات تعبر عن آراء السكان والزوار</div>
         </div>
     </footer>
 
+    <!-- نافذة التفاصيل -->
     <div id="compoundDetailsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
         <div class="min-h-full flex items-center justify-center">
             <div class="bg-najaf-card border border-najaf-border rounded-3xl w-full max-w-4xl overflow-hidden shadow-2xl modal-animate">
@@ -155,8 +152,8 @@
                     <button onclick="closeCompoundModal()" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-najaf-bg/80 hover:bg-najaf-bg text-white border border-najaf-border flex items-center justify-center transition"><i class="fa-solid fa-xmark text-lg"></i></button>
                     <div class="absolute bottom-4 right-6 left-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                         <div>
-                            <span id="modalDistrictBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-najaf-primary text-white mb-2"><i class="fa-solid fa-location-dot"></i> المنطقة</span>
-                            <h2 id="modalTitle" class="text-2xl sm:text-3xl font-bold text-white">اسم المجمع</h2>
+                            <span id="modalDistrictBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-najaf-primary text-white mb-2"></span>
+                            <h2 id="modalTitle" class="text-2xl sm:text-3xl font-bold text-white"></h2>
                         </div>
                         <div class="bg-najaf-bg/90 backdrop-blur-md border border-najaf-border px-4 py-2.5 rounded-2xl flex items-center gap-3 self-start sm:self-auto">
                             <div class="text-center">
@@ -172,26 +169,24 @@
                         <div class="lg:col-span-2 space-y-4">
                             <h3 class="text-base font-bold text-white flex items-center gap-2"><i class="fa-solid fa-circle-info text-najaf-primary"></i> نبذة عن المجمع</h3>
                             <p id="modalDescription" class="text-sm text-najaf-muted leading-relaxed"></p>
-                            <div>
-                                <h4 class="text-xs font-semibold text-najaf-muted mb-2.5">الخدمات والمرافق المتوفرة:</h4>
-                                <div id="modalAmenities" class="flex flex-wrap gap-2"></div>
-                            </div>
+                            <div><h4 class="text-xs font-semibold text-najaf-muted mb-2.5">الخدمات:</h4><div id="modalAmenities" class="flex flex-wrap gap-2"></div></div>
                         </div>
                         <div class="bg-najaf-bg border border-najaf-border rounded-2xl p-5 flex flex-col justify-between space-y-4">
-                            <div><span class="text-xs text-najaf-muted block mb-1">الأسعار تبدأ من</span><div id="modalPrice" class="text-xl font-bold text-emerald-400">---</div></div>
-                            <div class="border-t border-najaf-border pt-3"><span class="text-xs text-najaf-muted block mb-1">الشركة المنفذة</span><div id="modalDeveloper" class="text-sm font-medium text-white">---</div></div>
-                            <div class="border-t border-najaf-border pt-3"><span class="text-xs text-najaf-muted block mb-1">أنواع الوحدات</span><div id="modalUnitTypes" class="text-sm font-medium text-white">---</div></div>
+                            <div><span class="text-xs text-najaf-muted block mb-1">الأسعار تبدأ من</span><div id="modalPrice" class="text-xl font-bold text-emerald-400"></div></div>
+                            <div class="border-t border-najaf-border pt-3"><span class="text-xs text-najaf-muted block mb-1">الشركة المنفذة</span><div id="modalDeveloper" class="text-sm font-medium text-white"></div></div>
+                            <div class="border-t border-najaf-border pt-3"><span class="text-xs text-najaf-muted block mb-1">أنواع الوحدات</span><div id="modalUnitTypes" class="text-sm font-medium text-white"></div></div>
                         </div>
                     </div>
                     <div class="bg-najaf-bg/60 border border-najaf-border rounded-2xl p-5">
                         <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-chart-simple text-najaf-primary"></i> تقييم السكان حسب الفئة</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="categoryRatingsGrid"></div>
                     </div>
+                    
                     <div class="border-t border-najaf-border pt-6">
-                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-najaf-primary"></i> أضف تجربتك وتقييمك</h3>
+                        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2"><i class="fa-solid fa-pen-to-square text-najaf-primary"></i> أضف تجربتك</h3>
                         <div id="reviewLoginPrompt" class="bg-najaf-bg border border-najaf-border rounded-2xl p-6 text-center">
-                            <p class="text-sm text-najaf-muted mb-4">يرجى تسجيل الدخول بحسابك لتتمكن من إضافة تقييمك.</p>
-                            <button onclick="openAuthModal()" class="bg-najaf-primary hover:bg-najaf-primaryHover text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition inline-flex items-center gap-2"><i class="fa-solid fa-right-to-bracket"></i> تسجيل الدخول الآن</button>
+                            <p class="text-sm text-najaf-muted mb-4">يرجى تسجيل الدخول بحساب جوجل لتتمكن من إضافة تقييمك.</p>
+                            <button onclick="openAuthModal()" class="bg-najaf-primary hover:bg-najaf-primaryHover text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition inline-flex items-center gap-2"><i class="fa-brands fa-google"></i> تسجيل الدخول الآن</button>
                         </div>
                         <form id="addReviewForm" onsubmit="submitReview(event)" class="hidden bg-najaf-bg border border-najaf-border rounded-2xl p-5 space-y-5">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -200,10 +195,7 @@
                                 <div class="flex items-center justify-between bg-najaf-card p-3 rounded-xl border border-najaf-border"><span class="text-xs font-medium text-white">البناء والتصميم</span><div class="star-rating-input flex gap-1 text-lg" data-category="construction"><i class="fa-solid fa-star text-najaf-gold" data-val="1"></i><i class="fa-solid fa-star text-najaf-gold" data-val="2"></i><i class="fa-solid fa-star text-najaf-gold" data-val="3"></i><i class="fa-solid fa-star text-najaf-gold" data-val="4"></i><i class="fa-solid fa-star text-najaf-gold" data-val="5"></i></div></div>
                                 <div class="flex items-center justify-between bg-najaf-card p-3 rounded-xl border border-najaf-border"><span class="text-xs font-medium text-white">السعر مقابل القيمة</span><div class="star-rating-input flex gap-1 text-lg" data-category="value"><i class="fa-solid fa-star text-najaf-gold" data-val="1"></i><i class="fa-solid fa-star text-najaf-gold" data-val="2"></i><i class="fa-solid fa-star text-najaf-gold" data-val="3"></i><i class="fa-solid fa-star text-najaf-gold" data-val="4"></i><i class="fa-solid fa-star text-najaf-gold" data-val="5"></i></div></div>
                             </div>
-                            <div>
-                                <label class="block text-xs font-medium text-najaf-muted mb-2">اكتب مراجعتك:</label>
-                                <textarea id="reviewComment" rows="3" required placeholder="شاركنا رأيك..." class="w-full bg-najaf-card border border-najaf-border focus:border-najaf-primary rounded-xl p-3.5 text-sm text-white placeholder-najaf-muted outline-none transition"></textarea>
-                            </div>
+                            <div><label class="block text-xs font-medium text-najaf-muted mb-2">اكتب مراجعتك:</label><textarea id="reviewComment" rows="3" required class="w-full bg-najaf-card border border-najaf-border focus:border-najaf-primary rounded-xl p-3.5 text-sm text-white outline-none transition"></textarea></div>
                             <div class="flex items-center justify-between">
                                 <span class="text-xs text-najaf-muted">التقييم العام: <strong id="calculatedOverallStars" class="text-najaf-gold">5.0</strong> نجوم</span>
                                 <button type="submit" id="submitReviewBtn" class="bg-najaf-primary hover:bg-najaf-primaryHover text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2"><i class="fa-solid fa-paper-plane"></i> نشر التقييم</button>
@@ -219,6 +211,7 @@
         </div>
     </div>
 
+    <!-- نافذة تسجيل الدخول -->
     <div id="authModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-najaf-card border border-najaf-border rounded-3xl w-full max-w-md p-8 text-center relative shadow-2xl modal-animate">
             <button onclick="closeAuthModal()" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-najaf-bg hover:bg-najaf-border text-najaf-muted hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
@@ -227,72 +220,69 @@
             <p class="text-sm text-najaf-muted mb-6">سجل دخولك لتتمكن من إضافة تقييمك</p>
             <div class="space-y-3">
                 <button onclick="loginWithGoogle()" class="w-full bg-white hover:bg-gray-100 text-gray-900 font-bold py-3.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-3 shadow-lg"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5"><span>تسجيل الدخول بواسطة Google</span></button>
-                <div class="relative py-2"><div class="absolute inset-0 flex items-center"><div class="w-full border-t border-najaf-border"></div></div><div class="relative flex justify-center text-xs"><span class="bg-najaf-card px-3 text-najaf-muted">أو</span></div></div>
-                <button onclick="loginAsGuestDemo()" class="w-full bg-najaf-bg hover:bg-najaf-border text-white border border-najaf-border font-medium py-3.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2"><i class="fa-solid fa-user-check text-najaf-primary"></i><span>الدخول السريع كزائر</span></button>
             </div>
         </div>
     </div>
 
+    <!-- نافذة إضافة مجمع (للمدير فقط) -->
     <div id="addCompoundModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-4">
         <div class="min-h-full flex items-center justify-center">
             <div class="bg-najaf-card border border-najaf-border rounded-3xl w-full max-w-lg p-6 sm:p-8 relative shadow-2xl modal-animate">
                 <button onclick="closeAddCompoundModal()" class="absolute top-4 left-4 w-9 h-9 rounded-full bg-najaf-bg hover:bg-najaf-border text-najaf-muted hover:text-white flex items-center justify-center transition"><i class="fa-solid fa-xmark"></i></button>
-                <h2 class="text-xl font-bold text-white mb-1 flex items-center gap-2"><i class="fa-solid fa-building-circle-check text-najaf-primary"></i> إضافة مجمع سكني جديد</h2>
-                <p class="text-xs text-najaf-muted mb-6">ساهم في إثراء الدليل بإضافة مجمع سكني</p>
-                <form id="newCompoundForm" onsubmit="submitNewCompound(event)" class="space-y-4">
-                    <div><label class="block text-xs font-medium text-najaf-muted mb-1.5">اسم المجمع *</label><input type="text" id="newCompName" required placeholder="مثال: مجمع النور" class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl p-3 text-sm text-white outline-none"></div>
+                <h2 class="text-xl font-bold text-white mb-1 flex items-center gap-2"><i class="fa-solid fa-building-circle-check text-najaf-primary"></i> إضافة مجمع (للمدير)</h2>
+                <form id="newCompoundForm" onsubmit="submitNewCompound(event)" class="space-y-4 mt-4">
+                    <div><label class="block text-xs font-medium text-najaf-muted mb-1.5">اسم المجمع *</label><input type="text" id="newCompName" required class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl p-3 text-sm text-white outline-none"></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div><label class="block text-xs font-medium text-najaf-muted mb-1.5">المنطقة *</label><select id="newCompDistrict" required class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl p-3 text-sm text-white outline-none"><option value="طريق المطار">طريق المطار</option><option value="حي الوفاء">حي الوفاء</option><option value="بحر النجف">بحر النجف</option><option value="حي العدالة">حي العدالة</option><option value="طريق كربلاء">طريق كربلاء</option><option value="حي الغدير">حي الغدير</option></select></div>
-                        <div><label class="block text-xs font-medium text-najaf-muted mb-1.5">الأسعار تبدأ من *</label><input type="text" id="newCompPrice" required placeholder="185 مليون" class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl p-3 text-sm text-white outline-none"></div>
+                        <div><label class="block text-xs font-medium text-najaf-muted mb-1.5">الأسعار *</label><input type="text" id="newCompPrice" required placeholder="185 مليون" class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl p-3 text-sm text-white outline-none"></div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div><label class="block text-xs font-medium text-najaf-muted mb-1.5">الشركة المنفذة</label><input type="text" id="newCompDev" placeholder="اسم الشركة" class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl p-3 text-sm text-white outline-none"></div>
-                        <div><label class="block text-xs font-medium text-najaf-muted mb-1.5">نوع الوحدات</label><input type="text" id="newCompUnits" placeholder="دور / شقق" class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl p-3 text-sm text-white outline-none"></div>
+                        <div><label class="block text-xs font-medium text-najaf-muted mb-1.5">الشركة</label><input type="text" id="newCompDev" class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl p-3 text-sm text-white outline-none"></div>
+                        <div><label class="block text-xs font-medium text-najaf-muted mb-1.5">الوحدات</label><input type="text" id="newCompUnits" class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl p-3 text-sm text-white outline-none"></div>
                     </div>
-                    <div><label class="block text-xs font-medium text-najaf-muted mb-1.5">الخدمات (افصل بفاصلة)</label><input type="text" id="newCompAmenities" placeholder="كهرباء، مدارس، أمن" class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl p-3 text-sm text-white outline-none"></div>
-                    <div><label class="block text-xs font-medium text-najaf-muted mb-1.5">وصف المجمع *</label><textarea id="newCompDesc" rows="3" required placeholder="وصف مختصر..." class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl p-3 text-sm text-white outline-none"></textarea></div>
-                    <button type="submit" id="saveCompoundBtn" class="w-full bg-najaf-primary hover:bg-najaf-primaryHover text-white font-semibold py-3 rounded-xl text-sm transition shadow-lg shadow-blue-500/20">حفظ وإضافة المجمع</button>
+                    <div><label class="block text-xs font-medium text-najaf-muted mb-1.5">الخدمات (افصل بفاصلة)</label><input type="text" id="newCompAmenities" class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl p-3 text-sm text-white outline-none"></div>
+                    <div><label class="block text-xs font-medium text-najaf-muted mb-1.5">الوصف *</label><textarea id="newCompDesc" rows="3" required class="w-full bg-najaf-bg border border-najaf-border focus:border-najaf-primary rounded-xl p-3 text-sm text-white outline-none"></textarea></div>
+                    <button type="submit" id="saveCompoundBtn" class="w-full bg-najaf-primary hover:bg-najaf-primaryHover text-white font-semibold py-3 rounded-xl text-sm transition">حفظ في السحابة</button>
                 </form>
             </div>
         </div>
     </div>
 
-    <script>
-        const APP_ID = 'najaf-compounds-app';
-        const STORAGE_KEYS = { user: `${APP_ID}_user`, compounds: `${APP_ID}_compounds`, reviews: `${APP_ID}_reviews` };
+    <!-- سكربت Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const INITIAL_COMPOUNDS = [
-            { id: 'comp_alsalam', name: 'مجمع السلام السكني', district: 'طريق المطار', price: '195 مليون دينار', developer: 'شركة النجف للاستثمار العقاري', unitTypes: 'دور سكنية (200م - 300م)', description: 'يعد مجمع السلام السكني من أرقى المجمعات السكنية على طريق مطار النجف الدولي، يتميز بتصميمه العصري وشوارعه العريضة وبنيته التحتية المتكاملة.', amenities: ['كهرباء 24 ساعة', 'مدارس نموذجية', 'مساحات خضراء', 'أمن وحراسة', 'مركز صحي'], image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80', avgRating: 4.8, reviewCount: 2, categoryRatings: { services: 4.9, security: 4.8, construction: 4.7, value: 4.6 }, createdAt: 1710000001000 },
-            { id: 'comp_alwafa', name: 'مجمع الوفاء السكني', district: 'حي الوفاء', price: '165 مليون دينار', developer: 'مجموعة الوفاء للمقاولات', unitTypes: 'دور أفقية وشقق سكنية', description: 'يقع في قلب حي الوفاء الحيوي في النجف، ويتميز بقربه من الدوائر الحكومية والأسواق الرئيسية والجامعات.', amenities: ['كهرباء 24 ساعة', 'أمن وحراسة', 'حدائق أطفال', 'شبكة إنترنت ضوئي', 'مسجد'], image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80', avgRating: 4.5, reviewCount: 2, categoryRatings: { services: 4.6, security: 4.5, construction: 4.4, value: 4.5 }, createdAt: 1710000002000 },
-            { id: 'comp_durrat', name: 'مجمع درة النجف', district: 'بحر النجف', price: '210 مليون دينار', developer: 'شركة الدرة للتطوير العمراني', unitTypes: 'فلل ودور سكنية فاخرة', description: 'إطلالة ساحرة بالقرب من بحر النجف مع تصاميم معمارية تجمع بين الأصالة النجفية والحداثة.', amenities: ['كهرباء 24 ساعة', 'نادي رياضي', 'مساحات خضراء', 'أمن وحراسة', 'مسبح مغلق'], image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80', avgRating: 4.7, reviewCount: 1, categoryRatings: { services: 4.8, security: 4.9, construction: 4.8, value: 4.3 }, createdAt: 1710000003000 },
-            { id: 'comp_alghadeer', name: 'مجمع الغدير السكني', district: 'حي الغدير', price: '180 مليون دينار', developer: 'شركة الغدير للإسكان', unitTypes: 'دور سكنية (250م)', description: 'موقع استراتيجي في حي الغدير الراقي، يتميز بجودة البناء العالية وتنظيم الشوارع والهدوء التام.', amenities: ['كهرباء 24 ساعة', 'أمن وحراسة', 'أسواق مركزية', 'مساحات خضراء'], image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80', avgRating: 4.4, reviewCount: 1, categoryRatings: { services: 4.5, security: 4.6, construction: 4.4, value: 4.1 }, createdAt: 1710000004000 },
-            { id: 'comp_umalqura', name: 'مجمع أم القرى السكني', district: 'طريق كربلاء', price: '145 مليون دينار', developer: 'شركة أم القرى للاستثمار', unitTypes: 'دور سكنية اقتصادية (200م)', description: 'يقع على طريق النجف - كربلاء، ويوفر وحدات سكنية بأسعار تنافسية ونظام أقساط مريح.', amenities: ['كهرباء 24 ساعة', 'مدارس', 'أسواق', 'نقل داخلي', 'أمن وحراسة'], image: 'https://images.unsplash.com/photo-1605276374104-dee2a0ed3cd6?auto=format&fit=crop&w=800&q=80', avgRating: 4.1, reviewCount: 1, categoryRatings: { services: 4.0, security: 4.2, construction: 3.9, value: 4.5 }, createdAt: 1710000005000 },
-            { id: 'comp_jawharat', name: 'مجمع جوهرة النجف', district: 'حي العدالة', price: '230 مليون دينار', developer: 'مجموعة الجوهرة العقارية', unitTypes: 'دور حديثة وشقق VIP', description: 'مجمع متكامل الخدمات في حي العدالة، يتميز بأنظمة المنزل الذكي وكاميرات المراقبة الحديثة.', amenities: ['كهرباء 24 ساعة', 'أنظمة ذكية', 'مساحات خضراء', 'أمن وحراسة', 'عيادات طبية'], image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=80', avgRating: 4.9, reviewCount: 1, categoryRatings: { services: 5.0, security: 4.9, construction: 4.9, value: 4.7 }, createdAt: 1710000006000 }
-        ];
+        // إعدادات Firebase الخاصة بك
+        const firebaseConfig = {
+            apiKey: "AIzaSyA9EK5-r7bDA8pX41wBW_2STHB6sO29-Lo",
+            authDomain: "najafaap.firebaseapp.com",
+            projectId: "najafaap",
+            storageBucket: "najafaap.firebasestorage.app",
+            messagingSenderId: "887865666423",
+            appId: "1:887865666423:web:1bdeba6d8f02532a48cf72"
+        };
 
-        const INITIAL_REVIEWS = [
-            { id: 'rev_1', compoundId: 'comp_alsalam', userName: 'حيدر الكعبي', userPhoto: 'https://ui-avatars.com/api/?name=حيدر+الكعبي&background=3b82f6&color=fff', rating: 5.0, categories: { services: 5, security: 5, construction: 5, value: 5 }, comment: 'أسكن في المجمع منذ سنتين، الكهرباء والماء ممتازة جداً والإدارة متعاونة والنظافة يومية.', createdAt: 1715000000000 },
-            { id: 'rev_2', compoundId: 'comp_alsalam', userName: 'د. علي الفتلاوي', userPhoto: 'https://ui-avatars.com/api/?name=علي+الفتلاوي&background=10b981&color=fff', rating: 4.6, categories: { services: 5, security: 5, construction: 4, value: 4 }, comment: 'موقع هادئ وقريب من المطار، المدارس داخل المجمع ريحتنا من النقل.', createdAt: 1716000000000 },
-            { id: 'rev_3', compoundId: 'comp_alwafa', userName: 'سجاد الموسوي', userPhoto: 'https://ui-avatars.com/api/?name=سجاد+الموسوي&background=6366f1&color=fff', rating: 4.5, categories: { services: 5, security: 4, construction: 4, value: 5 }, comment: 'قربه من مركز المدينة والأسواق ميزة كبيرة جداً.', createdAt: 1717000000000 },
-            { id: 'rev_4', compoundId: 'comp_durrat', userName: 'كرار الخفاجي', userPhoto: 'https://ui-avatars.com/api/?name=كرار+الخفاجي&background=f59e0b&color=fff', rating: 4.7, categories: { services: 5, security: 5, construction: 5, value: 4 }, comment: 'تصميم البيوت والحدائق فخم جداً.', createdAt: 1718000000000 }
-        ];
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
 
-        let currentUser = null, isExplicitUser = false, compoundsData = [], reviewsData = [], selectedCompoundId = null;
+        // الإيميل الخاص بك كمدير
+        const ADMIN_EMAIL = "laithaktham1@gmail.com";
+
+        let currentUser = null;
+        let isAdmin = false;
+        let compoundsData = [];
+        let reviewsData = [];
+        let selectedCompoundId = null;
         let formRatings = { services: 5, security: 5, construction: 5, value: 5 };
+        let unsubCompounds = null;
+        let unsubReviews = null;
 
-        function loadData() {
-            try {
-                compoundsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.compounds)) || [...INITIAL_COMPOUNDS];
-                reviewsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.reviews)) || [...INITIAL_REVIEWS];
-                currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.user));
-                if (currentUser) isExplicitUser = true;
-            } catch(e) { compoundsData = [...INITIAL_COMPOUNDS]; reviewsData = [...INITIAL_REVIEWS]; }
-        }
-        function saveCompounds() { localStorage.setItem(STORAGE_KEYS.compounds, JSON.stringify(compoundsData)); }
-        function saveReviews() { localStorage.setItem(STORAGE_KEYS.reviews, JSON.stringify(reviewsData)); }
-        function saveUser() { if (currentUser) localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(currentUser)); else localStorage.removeItem(STORAGE_KEYS.user); }
-
-        function showToast(message, type = 'info') {
+        // الإشعارات
+        window.showToast = function(message, type = 'info') {
             const container = document.getElementById('toastContainer');
             const toast = document.createElement('div');
             const colors = { success: 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200', error: 'bg-red-950/95 border-red-500/50 text-red-200', info: 'bg-najaf-card/95 border-najaf-primary/50 text-white' };
@@ -301,54 +291,98 @@
             toast.innerHTML = `<i class="fa-solid ${icons[type]} text-lg"></i><span class="flex-1 leading-snug">${message}</span>`;
             container.appendChild(toast);
             setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'all 0.3s'; setTimeout(() => toast.remove(), 300); }, 4000);
-        }
+        };
 
-        function openAuthModal() { document.getElementById('authModal').classList.remove('hidden'); }
-        function closeAuthModal() { document.getElementById('authModal').classList.add('hidden'); }
+        // تسجيل الدخول والخروج
+        window.openAuthModal = () => document.getElementById('authModal').classList.remove('hidden');
+        window.closeAuthModal = () => document.getElementById('authModal').classList.add('hidden');
+        
+        window.loginWithGoogle = async () => {
+            try {
+                await signInWithPopup(auth, googleProvider);
+                closeAuthModal();
+            } catch (error) {
+                showToast('حدث خطأ في تسجيل الدخول: ' + error.message, 'error');
+            }
+        };
 
-        function loginWithGoogle() {
-            const names = ['مستخدم نجفي', 'علي محمد', 'زهراء الحسيني', 'حسين الجبوري', 'فاطمة الكعبي'];
-            const name = names[Math.floor(Math.random() * names.length)];
-            currentUser = { uid: 'local_' + Date.now(), displayName: name, photoURL: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=3b82f6&color=fff`, isAnonymous: false };
-            isExplicitUser = true; saveUser(); closeAuthModal(); updateAuthUI();
-            showToast(`مرحباً بك ${name} في مجمعات النجف!`, 'success');
-        }
+        window.handleLogout = async () => {
+            try {
+                await signOut(auth);
+                showToast('تم تسجيل الخروج', 'info');
+            } catch (error) {
+                console.error(error);
+            }
+        };
 
-        function loginAsGuestDemo() {
-            currentUser = { uid: 'guest_' + Date.now(), displayName: 'مقيم نجفي (زائر)', photoURL: 'https://ui-avatars.com/api/?name=زائر&background=6366f1&color=fff', isAnonymous: true };
-            isExplicitUser = true; saveUser(); closeAuthModal(); updateAuthUI();
-            showToast('تم تسجيل الدخول كزائر نشط!', 'success');
-        }
-
-        function handleLogout() {
-            currentUser = null; isExplicitUser = false; saveUser(); updateAuthUI();
-            showToast('تم تسجيل الخروج بنجاح', 'info');
-        }
+        // مراقبة حالة المستخدم
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            isAdmin = user && user.email === ADMIN_EMAIL;
+            updateAuthUI();
+            
+            // إعادة تحميل البيانات بناءً على الصلاحيات
+            if (user) {
+                subscribeToData();
+            } else {
+                if(unsubCompounds) unsubCompounds();
+                if(unsubReviews) unsubReviews();
+                compoundsData = [];
+                reviewsData = [];
+                renderCompounds();
+            }
+        });
 
         function updateAuthUI() {
             const loggedOutDiv = document.getElementById('authLoggedOut');
             const loggedInDiv = document.getElementById('authLoggedIn');
+            const adminBtn = document.getElementById('adminAddBtn');
             const reviewPrompt = document.getElementById('reviewLoginPrompt');
             const reviewForm = document.getElementById('addReviewForm');
 
-            if (isExplicitUser && currentUser) {
+            if (currentUser) {
                 loggedOutDiv.classList.add('hidden'); loggedInDiv.classList.remove('hidden'); loggedInDiv.classList.add('flex');
-                document.getElementById('navUserName').innerText = currentUser.displayName;
-                document.getElementById('navUserAvatar').src = currentUser.photoURL;
-                document.getElementById('navUserBadge').innerText = currentUser.isAnonymous ? 'حساب زائر' : 'حساب موثق';
+                document.getElementById('navUserName').innerText = currentUser.displayName || 'مستخدم';
+                document.getElementById('navUserAvatar').src = currentUser.photoURL || `https://ui-avatars.com/api/?name=${currentUser.email}&background=3b82f6&color=fff`;
+                document.getElementById('navUserBadge').innerText = isAdmin ? 'مدير النظام' : 'عضو موثق';
+                
+                if(isAdmin) adminBtn.classList.remove('hidden');
+                else adminBtn.classList.add('hidden');
+
                 if (reviewPrompt && reviewForm) { reviewPrompt.classList.add('hidden'); reviewForm.classList.remove('hidden'); }
             } else {
                 loggedOutDiv.classList.remove('hidden'); loggedInDiv.classList.add('hidden'); loggedInDiv.classList.remove('flex');
+                adminBtn.classList.add('hidden');
                 if (reviewPrompt && reviewForm) { reviewPrompt.classList.remove('hidden'); reviewForm.classList.add('hidden'); }
             }
         }
 
-        function applyFilters() { renderCompounds(); }
-        function resetFilters() {
+        // جلب البيانات من Firestore
+        function subscribeToData() {
+            const qCompounds = query(collection(db, "compounds"), orderBy("createdAt", "desc"));
+            unsubCompounds = onSnapshot(qCompounds, (snapshot) => {
+                compoundsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                document.getElementById('loadingGrid').classList.add('hidden');
+                renderCompounds();
+                if (selectedCompoundId) refreshModalContent(selectedCompoundId);
+            }, (error) => {
+                console.error("Error fetching compounds:", error);
+                document.getElementById('loadingGrid').classList.add('hidden');
+            });
+
+            unsubReviews = onSnapshot(collection(db, "reviews"), (snapshot) => {
+                reviewsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                if (selectedCompoundId) refreshModalContent(selectedCompoundId);
+            });
+        }
+
+        // رسم الواجهة (بحث وفلترة)
+        window.applyFilters = () => renderCompounds();
+        window.resetFilters = () => {
             document.getElementById('searchInput').value = ''; document.getElementById('districtFilter').value = 'all';
             document.getElementById('ratingFilter').value = '0'; document.getElementById('sortFilter').value = 'rating';
             renderCompounds();
-        }
+        };
 
         function renderCompounds() {
             const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -357,7 +391,7 @@
             const sortBy = document.getElementById('sortFilter').value;
 
             let filtered = compoundsData.filter(comp => {
-                const matchesSearch = !searchQuery || comp.name.toLowerCase().includes(searchQuery) || comp.district.toLowerCase().includes(searchQuery) || (comp.description && comp.description.toLowerCase().includes(searchQuery)) || (comp.amenities && comp.amenities.some(a => a.toLowerCase().includes(searchQuery)));
+                const matchesSearch = !searchQuery || comp.name.toLowerCase().includes(searchQuery) || (comp.description && comp.description.toLowerCase().includes(searchQuery));
                 const matchesDistrict = districtVal === 'all' || comp.district === districtVal;
                 const matchesRating = (comp.avgRating || 0) >= minRating;
                 return matchesSearch && matchesDistrict && matchesRating;
@@ -366,71 +400,76 @@
             filtered.sort((a, b) => {
                 if (sortBy === 'rating') return (b.avgRating || 0) - (a.avgRating || 0);
                 if (sortBy === 'reviews') return (b.reviewCount || 0) - (a.reviewCount || 0);
-                if (sortBy === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
-                return 0;
+                return (b.createdAt || 0) - (a.createdAt || 0);
             });
 
-            document.getElementById('loadingGrid').classList.add('hidden');
             const grid = document.getElementById('compoundsGrid'); const emptyState = document.getElementById('emptyState');
             document.getElementById('compoundsCountBadge').innerText = filtered.length;
 
             if (filtered.length === 0) {
-                grid.classList.add('hidden'); grid.classList.remove('grid'); emptyState.classList.remove('hidden'); return;
+                grid.classList.add('hidden'); emptyState.classList.remove('hidden'); return;
             }
             emptyState.classList.add('hidden'); grid.classList.remove('hidden'); grid.classList.add('grid');
 
             grid.innerHTML = filtered.map(comp => {
                 const rating = Number(comp.avgRating || 0).toFixed(1);
                 const amenitiesHtml = (comp.amenities || []).slice(0, 3).map(tag => `<span class="bg-najaf-bg border border-najaf-border text-najaf-muted text-[11px] px-2.5 py-1 rounded-lg">${tag}</span>`).join('');
-                const extraCount = (comp.amenities || []).length > 3 ? `<span class="text-[11px] text-najaf-primary px-1">+${comp.amenities.length - 3}</span>` : '';
-                return `<article onclick="openCompoundModal('${comp.id}')" class="group bg-najaf-card hover:bg-najaf-cardHover border border-najaf-border hover:border-najaf-primary/50 rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer flex flex-col shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1"><div class="relative h-48 bg-najaf-bg overflow-hidden"><img src="${comp.image || 'https://placehold.co/800x450/131c2a/3b82f6?text=مجمع+سكني'}" onerror="this.src='https://placehold.co/800x450/131c2a/3b82f6?text=مجمعات+النجف'" alt="${comp.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"><div class="absolute inset-0 bg-gradient-to-t from-najaf-card via-transparent to-transparent"></div><span class="absolute top-3 right-3 bg-najaf-bg/85 backdrop-blur-md border border-najaf-border text-white text-xs font-medium px-3 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-najaf-primary"></i> ${comp.district}</span><div class="absolute top-3 left-3 bg-najaf-bg/90 backdrop-blur-md border border-najaf-border px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-star text-najaf-gold text-xs"></i><span class="text-xs font-bold text-white">${rating}</span><span class="text-[10px] text-najaf-muted">(${comp.reviewCount || 0})</span></div></div><div class="p-5 flex-1 flex flex-col justify-between space-y-4"><div><h3 class="text-lg font-bold text-white group-hover:text-najaf-primary transition mb-1.5">${comp.name}</h3><p class="text-xs text-najaf-muted line-clamp-2 leading-relaxed">${comp.description || ''}</p></div><div class="flex flex-wrap items-center gap-1.5">${amenitiesHtml}${extraCount}</div><div class="pt-3 border-t border-najaf-border flex items-center justify-between"><div><span class="text-[10px] text-najaf-muted block">الأسعار تبدأ من</span><span class="text-sm font-bold text-emerald-400">${comp.price}</span></div><span class="text-xs font-semibold text-najaf-primary group-hover:translate-x-[-4px] transition-transform flex items-center gap-1">التفاصيل والتقييم <i class="fa-solid fa-arrow-left"></i></span></div></div></article>`;
+                return `<article onclick="openCompoundModal('${comp.id}')" class="group bg-najaf-card hover:bg-najaf-cardHover border border-najaf-border hover:border-najaf-primary/50 rounded-2xl overflow-hidden transition-all duration-300 cursor-pointer flex flex-col shadow-lg hover:shadow-blue-500/10 hover:-translate-y-1"><div class="relative h-48 bg-najaf-bg overflow-hidden"><img src="${comp.image || 'https://placehold.co/800x450/131c2a/3b82f6?text=مجمع+سكني'}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"><div class="absolute inset-0 bg-gradient-to-t from-najaf-card via-transparent to-transparent"></div><span class="absolute top-3 right-3 bg-najaf-bg/85 backdrop-blur-md border border-najaf-border text-white text-xs font-medium px-3 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-location-dot text-najaf-primary"></i> ${comp.district}</span><div class="absolute top-3 left-3 bg-najaf-bg/90 backdrop-blur-md border border-najaf-border px-2.5 py-1 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-star text-najaf-gold text-xs"></i><span class="text-xs font-bold text-white">${rating}</span></div></div><div class="p-5 flex-1 flex flex-col justify-between space-y-4"><div><h3 class="text-lg font-bold text-white group-hover:text-najaf-primary transition mb-1.5">${comp.name}</h3><p class="text-xs text-najaf-muted line-clamp-2 leading-relaxed">${comp.description || ''}</p></div><div class="flex flex-wrap items-center gap-1.5">${amenitiesHtml}</div><div class="pt-3 border-t border-najaf-border flex items-center justify-between"><div><span class="text-[10px] text-najaf-muted block">الأسعار</span><span class="text-sm font-bold text-emerald-400">${comp.price}</span></div></div></div></article>`;
             }).join('');
         }
 
-        function openCompoundModal(compoundId) {
-            selectedCompoundId = compoundId; refreshModalContent(compoundId);
+        // نافذة التفاصيل
+        window.openCompoundModal = (id) => {
+            selectedCompoundId = id; refreshModalContent(id);
             document.getElementById('compoundDetailsModal').classList.remove('hidden'); document.body.style.overflow = 'hidden';
-        }
-        function closeCompoundModal() {
+        };
+        window.closeCompoundModal = () => {
             selectedCompoundId = null; document.getElementById('compoundDetailsModal').classList.add('hidden'); document.body.style.overflow = '';
-        }
+        };
 
-        function refreshModalContent(compoundId) {
-            const comp = compoundsData.find(c => c.id === compoundId); if (!comp) return;
+        function refreshModalContent(id) {
+            const comp = compoundsData.find(c => c.id === id); if (!comp) return;
             document.getElementById('modalCoverImg').src = comp.image || 'https://placehold.co/800x450/131c2a/3b82f6?text=مجمعات+النجف';
             document.getElementById('modalDistrictBadge').innerHTML = `<i class="fa-solid fa-location-dot"></i> ${comp.district}`;
             document.getElementById('modalTitle').innerText = comp.name;
             document.getElementById('modalDescription').innerText = comp.description || '';
-            document.getElementById('modalPrice').innerText = comp.price || 'غير محدد';
-            document.getElementById('modalDeveloper').innerText = comp.developer || 'شركة استثمارية معتمدة';
-            document.getElementById('modalUnitTypes').innerText = comp.unitTypes || 'وحدات سكنية متنوعة';
+            document.getElementById('modalPrice').innerText = comp.price;
+            document.getElementById('modalDeveloper').innerText = comp.developer || 'غير محدد';
+            document.getElementById('modalUnitTypes').innerText = comp.unitTypes || 'غير محدد';
             const avg = Number(comp.avgRating || 0);
             document.getElementById('modalAvgRating').innerText = avg.toFixed(1);
             document.getElementById('modalReviewCount').innerText = `${comp.reviewCount || 0} تقييم`;
+            
             document.getElementById('modalStarsContainer').innerHTML = Array.from({ length: 5 }, (_, i) => {
                 if (avg >= i + 1) return '<i class="fa-solid fa-star"></i>';
                 if (avg >= i + 0.5) return '<i class="fa-solid fa-star-half-stroke"></i>';
                 return '<i class="fa-regular fa-star text-najaf-muted"></i>';
             }).join('');
-            document.getElementById('modalAmenities').innerHTML = (comp.amenities || []).map(item => `<span class="bg-najaf-bg border border-najaf-border text-white text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-400 text-[10px]"></i> ${item}</span>`).join('');
+
+            document.getElementById('modalAmenities').innerHTML = (comp.amenities || []).map(item => `<span class="bg-najaf-bg border border-najaf-border text-white text-xs px-3 py-1.5 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-check text-emerald-400"></i> ${item}</span>`).join('');
+
             const cats = comp.categoryRatings || { services: avg, security: avg, construction: avg, value: avg };
-            const categoryLabels = [{ key: 'services', label: 'الخدمات والكهرباء', icon: 'fa-bolt text-amber-400' },{ key: 'security', label: 'النظافة والأمن', icon: 'fa-shield-halved text-emerald-400' },{ key: 'construction', label: 'البناء والتصميم', icon: 'fa-building text-blue-400' },{ key: 'value', label: 'السعر مقابل القيمة', icon: 'fa-tags text-purple-400' }];
-            document.getElementById('categoryRatingsGrid').innerHTML = categoryLabels.map(cat => {
-                const val = Number(cats[cat.key] || avg || 0); const pct = Math.min(100, Math.round((val / 5) * 100));
+            const labels = [{ key: 'services', label: 'الخدمات والكهرباء', icon: 'fa-bolt text-amber-400' },{ key: 'security', label: 'النظافة والأمن', icon: 'fa-shield-halved text-emerald-400' },{ key: 'construction', label: 'البناء والتصميم', icon: 'fa-building text-blue-400' },{ key: 'value', label: 'السعر مقابل القيمة', icon: 'fa-tags text-purple-400' }];
+            
+            document.getElementById('categoryRatingsGrid').innerHTML = labels.map(cat => {
+                const val = Number(cats[cat.key] || 0); const pct = Math.min(100, Math.round((val / 5) * 100));
                 return `<div class="bg-najaf-card border border-najaf-border p-3.5 rounded-xl"><div class="flex items-center justify-between text-xs mb-2"><span class="font-medium text-white flex items-center gap-2"><i class="fa-solid ${cat.icon}"></i> ${cat.label}</span><span class="font-bold text-najaf-gold">${val.toFixed(1)} / 5</span></div><div class="w-full h-2 bg-najaf-bg rounded-full overflow-hidden"><div class="h-full bg-gradient-to-l from-najaf-primary to-blue-400 rounded-full transition-all duration-500" style="width: ${pct}%"></div></div></div>`;
             }).join('');
+
             updateAuthUI();
-            const compReviews = reviewsData.filter(r => r.compoundId === compoundId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            
+            const compReviews = reviewsData.filter(r => r.compoundId === id).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             const reviewsListEl = document.getElementById('reviewsList');
-            if (compReviews.length === 0) { reviewsListEl.innerHTML = `<div class="text-center py-8 bg-najaf-bg/50 border border-najaf-border rounded-2xl text-xs text-najaf-muted">لا توجد مراجعات مكتوبة بعد. كن أول من يشارك تجربته!</div>`; } 
+            if (compReviews.length === 0) { reviewsListEl.innerHTML = `<div class="text-center py-8 bg-najaf-bg/50 border border-najaf-border rounded-2xl text-xs text-najaf-muted">لا توجد مراجعات بعد. كن الأول!</div>`; } 
             else {
                 reviewsListEl.innerHTML = compReviews.map(rev => {
-                    const dateStr = rev.createdAt ? new Date(rev.createdAt).toLocaleDateString('ar-IQ', { year: 'numeric', month: 'short', day: 'numeric' }) : 'حديثاً';
-                    return `<div class="bg-najaf-bg border border-najaf-border rounded-2xl p-4 space-y-2.5"><div class="flex items-center justify-between"><div class="flex items-center gap-3"><img src="${rev.userPhoto}" alt="${rev.userName}" class="w-9 h-9 rounded-full object-cover border border-najaf-border"><div><div class="text-sm font-semibold text-white">${rev.userName}</div><div class="text-[11px] text-najaf-muted">${dateStr}</div></div></div><div class="bg-najaf-card border border-najaf-border px-2.5 py-1 rounded-lg flex items-center gap-1 text-xs font-bold text-najaf-gold"><i class="fa-solid fa-star"></i> ${Number(rev.rating).toFixed(1)}</div></div><p class="text-xs sm:text-sm text-gray-200 leading-relaxed pr-12">${rev.comment}</p></div>`;
+                    const dateStr = rev.createdAt ? new Date(rev.createdAt).toLocaleDateString('ar-IQ') : 'حديثاً';
+                    return `<div class="bg-najaf-bg border border-najaf-border rounded-2xl p-4 space-y-2.5"><div class="flex items-center justify-between"><div class="flex items-center gap-3"><img src="${rev.userPhoto}" class="w-9 h-9 rounded-full"><div><div class="text-sm font-semibold text-white">${rev.userName}</div><div class="text-[11px] text-najaf-muted">${dateStr}</div></div></div><div class="bg-najaf-card border border-najaf-border px-2.5 py-1 rounded-lg flex items-center gap-1 text-xs font-bold text-najaf-gold"><i class="fa-solid fa-star"></i> ${Number(rev.rating).toFixed(1)}</div></div><p class="text-xs sm:text-sm text-gray-200 leading-relaxed pr-12">${rev.comment}</p></div>`;
                 }).join('');
             }
         }
 
+        // تفاعل النجوم
         document.querySelectorAll('.star-rating-input').forEach(container => {
             const category = container.dataset.category; const stars = container.querySelectorAll('i');
             stars.forEach(star => {
@@ -447,37 +486,79 @@
             });
         });
 
-        function submitReview(e) {
-            e.preventDefault(); if (!isExplicitUser || !currentUser) { openAuthModal(); return; } if (!selectedCompoundId) return;
+        // إضافة تقييم إلى Firestore
+        window.submitReview = async (e) => {
+            e.preventDefault(); if (!currentUser) { openAuthModal(); return; }
             const comment = document.getElementById('reviewComment').value.trim(); if (!comment) return;
+            
+            const btn = document.getElementById('submitReviewBtn'); btn.disabled = true; btn.innerHTML = 'جاري الحفظ...';
             const overallRating = Number(((formRatings.services + formRatings.security + formRatings.construction + formRatings.value) / 4).toFixed(1));
-            const newReview = { id: 'rev_' + Date.now(), compoundId: selectedCompoundId, userId: currentUser.uid, userName: currentUser.displayName, userPhoto: currentUser.photoURL, rating: overallRating, categories: { ...formRatings }, comment, createdAt: Date.now() };
-            reviewsData.push(newReview); saveReviews();
-            const comp = compoundsData.find(c => c.id === selectedCompoundId);
-            if (comp) {
-                const oldCount = comp.reviewCount || 0; const newCount = oldCount + 1;
-                const newAvg = ((Number(comp.avgRating || 0) * oldCount) + overallRating) / newCount;
-                const oldCats = comp.categoryRatings || { services: 5, security: 5, construction: 5, value: 5 };
-                comp.categoryRatings = { services: ((oldCats.services * oldCount) + formRatings.services) / newCount, security: ((oldCats.security * oldCount) + formRatings.security) / newCount, construction: ((oldCats.construction * oldCount) + formRatings.construction) / newCount, value: ((oldCats.value * oldCount) + formRatings.value) / newCount };
-                comp.avgRating = Number(newAvg.toFixed(1)); comp.reviewCount = newCount; saveCompounds();
+            
+            try {
+                await addDoc(collection(db, "reviews"), {
+                    compoundId: selectedCompoundId, userId: currentUser.uid, userName: currentUser.displayName,
+                    userPhoto: currentUser.photoURL, rating: overallRating, categories: { ...formRatings },
+                    comment: comment, createdAt: Date.now()
+                });
+
+                const comp = compoundsData.find(c => c.id === selectedCompoundId);
+                if (comp) {
+                    const oldCount = comp.reviewCount || 0; const newCount = oldCount + 1;
+                    const newAvg = ((Number(comp.avgRating || 0) * oldCount) + overallRating) / newCount;
+                    const oldCats = comp.categoryRatings || { services: 5, security: 5, construction: 5, value: 5 };
+                    
+                    await updateDoc(doc(db, "compounds", selectedCompoundId), {
+                        avgRating: Number(newAvg.toFixed(1)), reviewCount: newCount,
+                        categoryRatings: {
+                            services: ((oldCats.services * oldCount) + formRatings.services) / newCount,
+                            security: ((oldCats.security * oldCount) + formRatings.security) / newCount,
+                            construction: ((oldCats.construction * oldCount) + formRatings.construction) / newCount,
+                            value: ((oldCats.value * oldCount) + formRatings.value) / newCount
+                        }
+                    });
+                }
+                document.getElementById('reviewComment').value = ''; showToast('تم نشر تقييمك بنجاح!', 'success');
+            } catch (error) {
+                showToast('خطأ في الحفظ: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> نشر التقييم';
             }
-            document.getElementById('reviewComment').value = ''; showToast('تم نشر تقييمك بنجاح، شكراً لمساهمتك!', 'success');
-            refreshModalContent(selectedCompoundId); renderCompounds();
-        }
+        };
 
-        function openAddCompoundModal() { if (!isExplicitUser) { showToast('يرجى تسجيل الدخول أولاً', 'info'); openAuthModal(); return; } document.getElementById('addCompoundModal').classList.remove('hidden'); }
-        function closeAddCompoundModal() { document.getElementById('addCompoundModal').classList.add('hidden'); }
+        // إضافة مجمع (للمدير)
+        window.openAddCompoundModal = () => { if(isAdmin) document.getElementById('addCompoundModal').classList.remove('hidden'); };
+        window.closeAddCompoundModal = () => document.getElementById('addCompoundModal').classList.add('hidden');
 
-        function submitNewCompound(e) {
-            e.preventDefault();
-            const amenitiesRaw = document.getElementById('newCompAmenities').value;
-            const amenities = amenitiesRaw ? amenitiesRaw.split(/[,،]/).map(s => s.trim()).filter(Boolean) : ['كهرباء 24 ساعة', 'أمن وحراسة'];
-            const newComp = { id: 'comp_' + Date.now(), name: document.getElementById('newCompName').value.trim(), district: document.getElementById('newCompDistrict').value, price: document.getElementById('newCompPrice').value.trim(), developer: document.getElementById('newCompDev').value.trim() || 'شركة استثمارية', unitTypes: document.getElementById('newCompUnits').value.trim() || 'وحدات سكنية', amenities, description: document.getElementById('newCompDesc').value.trim(), image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80', avgRating: 5.0, reviewCount: 0, categoryRatings: { services: 5.0, security: 5.0, construction: 5.0, value: 5.0 }, createdAt: Date.now() };
-            compoundsData.push(newComp); saveCompounds(); document.getElementById('newCompoundForm').reset(); closeAddCompoundModal();
-            showToast('تمت إضافة المجمع السكني بنجاح!', 'success'); renderCompounds();
-        }
+        window.submitNewCompound = async (e) => {
+            e.preventDefault(); if(!isAdmin) return;
+            const btn = document.getElementById('saveCompoundBtn'); btn.disabled = true; btn.innerHTML = 'جاري الحفظ...';
 
-        loadData(); updateAuthUI(); renderCompounds();
+            try {
+                const amenitiesRaw = document.getElementById('newCompAmenities').value;
+                const amenities = amenitiesRaw ? amenitiesRaw.split(/[,،]/).map(s => s.trim()).filter(Boolean) : ['كهرباء 24 ساعة', 'أمن وحراسة'];
+                
+                await addDoc(collection(db, "compounds"), {
+                    name: document.getElementById('newCompName').value.trim(),
+                    district: document.getElementById('newCompDistrict').value,
+                    price: document.getElementById('newCompPrice').value.trim(),
+                    developer: document.getElementById('newCompDev').value.trim() || 'شركة استثمارية',
+                    unitTypes: document.getElementById('newCompUnits').value.trim() || 'وحدات سكنية',
+                    amenities: amenities,
+                    description: document.getElementById('newCompDesc').value.trim(),
+                    image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80',
+                    avgRating: 0, reviewCount: 0,
+                    categoryRatings: { services: 0, security: 0, construction: 0, value: 0 },
+                    createdAt: Date.now()
+                });
+
+                document.getElementById('newCompoundForm').reset(); closeAddCompoundModal();
+                showToast('تمت إضافة المجمع بنجاح!', 'success');
+            } catch (error) {
+                showToast('خطأ في الإضافة: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false; btn.innerHTML = 'حفظ في السحابة';
+            }
+        };
     </script>
 </body>
 </html>
