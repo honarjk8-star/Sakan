@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مجمعات العراق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Readex+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f1;--card:#fff;--ink:#12303a;--mute:#5d7279;--line:#d5e0df;--ac:#0f8b8d;--acd:#0a6567;--gold:#b9831f;--on:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a1f;--card:#15262d;--ink:#e6f0ef;--mute:#8ea5aa;--line:#24393f;--ac:#2fb9bb;--acd:#2fb9bb;--gold:#e0b050;--on:#06191b}}
+:root[data-theme="dark"]{--bg:#0d1a1f;--card:#15262d;--ink:#e6f0ef;--mute:#8ea5aa;--line:#24393f;--ac:#2fb9bb;--acd:#2fb9bb;--gold:#e0b050;--on:#06191b}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Readex Pro',system-ui,sans-serif;font-size:15px;line-height:1.6}
+h1,h2,h3{font-family:'Reem Kufi','Readex Pro',sans-serif;margin:0;font-weight:700}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100vh;position:relative}
+#login{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;padding:28px 24px;background:linear-gradient(170deg,#0a4f52 0%,#0f8b8d 60%,#6fc4bd 100%);color:#fff}
+.dome{width:120px;height:60px;border-radius:120px 120px 0 0;background:#c9973a;margin-bottom:6px;position:relative}
+.dome:after{content:"";position:absolute;inset:auto 0 -2px;height:14px;background:#e6c274;border-radius:2px}
+#login h1{font-size:44px;line-height:1.15;margin:18px 0 8px}
+#login p{margin:0 0 26px;opacity:.9;max-width:34ch}
+.b{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:14px;padding:14px;font-weight:600}
+.b.w{background:#fff;color:#12303a;margin-bottom:10px}
+.b.o{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.6)}
+.b.p{background:var(--ac);color:var(--on)}
+.g{width:20px;height:20px;border-radius:50%;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0)}
+#main{display:none;padding-bottom:90px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.top h2{font-size:24px}
+.me{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:4px 12px 4px 4px;font-size:13px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;font-weight:600}
+.row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:30px;padding:6px 14px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs .chip[aria-pressed=true]{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.sw{margin:10px 0 0;position:relative}
+.sw input{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px}
+#list{padding:14px 16px;display:grid;gap:14px}
+.cx{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-align:right;width:100%;padding:0;display:block}
+.art{height:120px;position:relative;overflow:hidden}
+.art i{position:absolute;bottom:0;background:rgba(255,255,255,.22);border-radius:60px 60px 0 0}
+.tag{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.45);color:#fff;border-radius:20px;padding:2px 10px;font-size:12px}
+.fav{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.9);border:0;border-radius:50%;width:34px;height:34px;font-size:17px}
+.inf{padding:12px 14px 14px}
+.inf h3{font-size:20px}
+.mu{color:var(--mute);font-size:13px}
+.pr{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+.pr b{color:var(--gold);font-size:17px}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+.fab{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);left:50%;transform:translateX(-50%);display:none;width:auto;padding:13px 26px;border-radius:30px;border:0;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:20}
+.sheet.on{display:flex}
+.pn{background:var(--bg);width:100%;max-width:520px;margin:0 auto;border-radius:22px 22px 0 0;max-height:92vh;overflow:auto;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 18px)}
+.pn .art{height:150px}
+.pb{padding:14px 16px}
+.x{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.5);color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:18px}
+.u{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px}
+.u .r{display:flex;justify-content:space-between;gap:8px}
+.u select{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:2px 6px}
+.mo{margin-top:8px;padding:8px 10px;background:var(--bg);border-radius:10px;font-size:14px}
+.mo b{color:var(--acd)}
+label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
+.f input,.f select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;display:none;z-index:30;font-size:14px;max-width:90%}
+@media (prefers-reduced-motion:no-preference){.pn{animation:up .25s ease-out}@keyframes up{from{transform:translateY(40px);opacity:.4}}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section id="login">
+  <div class="dome" aria-hidden="true"></div>
+  <h1>مجمعات<br>العراق</h1>
+  <p>دور وفلل وبيوت إيجار داخل المجمعات السكنية، بالأسعار والمقدمة والأقساط. من النجف لكل المحافظات.</p>
+  <button class="b w" id="gBtn"><span class="g"></span>سجّل دخول بحساب Google</button>
+  <button class="b o" id="aBtn">دخول كمدير (إضافة مجمعات)</button>
+</section>
+
+<section id="main">
+  <header>
+    <div class="top"><h2>مجمعات العراق</h2><div class="me"><span class="av" id="av">م</span><span id="nm"></span><button class="chip" id="out" style="padding:2px 10px;font-size:12px">خروج</button></div></div>
+    <div class="row" id="govs" aria-label="المحافظة"></div>
+    <div class="row tabs" id="tabs" style="margin-top:8px" aria-label="النوع"></div>
+    <div class="sw"><input id="q" type="search" placeholder="دوّر على اسم مجمع..." aria-label="بحث"></div>
+  </header>
+  <div id="list"></div>
+  <button class="b p fab" id="add">+ ضيف مجمع</button>
+</section>
+
+<div class="sheet" id="sh"><div class="pn" id="pn"></div></div>
+<div id="toast" role="status"></div>
+</div>
+
+<script>
+const GOVS=['الكل','النجف','كربلاء','بغداد','البصرة','أربيل','الموصل'];
+const TYPES={all:'الكل',house:'دور',villa:'فلل',rent:'إيجار'};
+const TN={house:'دار',villa:'فيلا',rent:'بيت للإيجار'};
+const HUE={'النجف':180,'كربلاء':150,'بغداد':205,'البصرة':230,'أربيل':20,'الموصل':45};
+const M=1e6;
+const SEED=[
+{id:1,n:'مجمع الغدير السكني',g:'النجف',u:[{t:'house',a:150,p:195*M,d:20},{t:'house',a:200,p:255*M,d:25},{t:'villa',a:300,p:420*M,d:30}]},
+{id:2,n:'واحة النجف',g:'النجف',u:[{t:'house',a:100,p:140*M,d:15},{t:'rent',a:150,p:900000,d:0}]},
+{id:3,n:'مدينة الأنوار',g:'كربلاء',u:[{t:'house',a:150,p:210*M,d:20},{t:'villa',a:350,p:480*M,d:35}]},
+{id:4,n:'مجمع بغداد الجديدة',g:'بغداد',u:[{t:'house',a:200,p:330*M,d:25},{t:'villa',a:300,p:520*M,d:30},{t:'rent',a:200,p:1500000,d:0}]},
+{id:5,n:'ضفاف شط العرب',g:'البصرة',u:[{t:'house',a:150,p:230*M,d:20},{t:'villa',a:300,p:450*M,d:30}]},
+{id:6,n:'قرية الشمال',g:'أربيل',u:[{t:'villa',a:350,p:610*M,d:40},{t:'rent',a:250,p:1800000,d:0}]}];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={gov:'الكل',type:'all',q:'',user:null,admin:false,fav:[],cx:SEED};
+try{const x=JSON.parse(localStorage.getItem('mj')||'null');if(x&&x.cx)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem('mj',JSON.stringify({user:S.user,admin:S.admin,fav:S.fav,cx:S.cx}))}catch(e){}};
+const fmt=n=>n>=M?(n/M).toLocaleString('ar-IQ',{maximumFractionDigits:1})+' مليون':n.toLocaleString('ar-IQ')+' د.ع';
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+function art(c,big){const h=HUE[c.g]??190;let s=`<div class="art" style="background:linear-gradient(160deg,hsl(${h} 55% 30%),hsl(${h+25} 50% 55%))">`;
+ [[8,46,70],[30,70,92],[56,50,64],[72,84,100]].forEach(([l,w,ht])=>s+=`<i style="left:${l}%;width:${w/2}%;height:${ht*(big?1.3:1)}px"></i>`);return s}
+function login(name,admin){S.user=name;S.admin=admin;save();show()}
+function show(){const on=!!S.user;$('#login').style.display=on?'none':'flex';$('#main').style.display=on?'block':'none';
+ if(!on)return;$('#nm').textContent=S.user;$('#av').textContent=S.user[0];$('#add').style.display=S.admin?'block':'none';render()}
+function chips(){$('#govs').innerHTML=GOVS.map(g=>`<button class="chip" aria-pressed="${S.gov===g}" data-g="${g}">${g}</button>`).join('');
+ $('#tabs').innerHTML=Object.entries(TYPES).map(([k,v])=>`<button class="chip" aria-pressed="${S.type===k}" data-t="${k}">${v}</button>`).join('')}
+function render(){chips();
+ const L=S.cx.filter(c=>(S.gov==='الكل'||c.g===S.gov)&&(S.type==='all'||c.u.some(u=>u.t===S.type))&&c.n.includes(S.q));
+ $('#list').innerHTML=L.length?L.map(c=>{const us=c.u.filter(u=>S.type==='all'||u.t===S.type),mn=Math.min(...us.map(u=>u.p));
+  const ty=[...new Set(c.u.map(u=>TN[u.t]))].join(' • ');
+  return `<div style="position:relative"><button class="cx" data-o="${c.id}" style="border:0">${art(c)}<span class="tag">${esc(c.g)}</span></div>
+  <div class="inf"><h3>${esc(c.n)}</h3><div class="mu">${ty}</div><div class="pr"><span class="mu">يبدي من</span><b>${fmt(mn)}</b></div></div></button>
+  <button class="fav" data-f="${c.id}" aria-label="مفضلة">${S.fav.includes(c.id)?'♥':'♡'}</button></div>`}).join(''):'<div class="empty">ماكو مجمعات بهذا الاختيار. جرّب محافظة أو نوع ثاني.</div>'}
+function detail(id){const c=S.cx.find(x=>x.id==id);if(!c)return;
+ $('#pn').innerHTML=`<div style="position:relative">${art(c,1)}</div><button class="x" data-x aria-label="سكّر">×</button></div>
+ <div class="pb"><h2 style="font-size:26px">${esc(c.n)}</h2><div class="mu">${esc(c.g)} • ${c.u.length} خيارات سكنية</div>
+ ${c.u.map((u,i)=>unit(u,i)).join('')}
+ <button class="b p" style="margin-top:16px" data-n="${c.id}">تفاوض وياهم</button></div>`;$('#sh').classList.add('on');calc()}
+function unit(u,i){const r=u.t==='rent';
+ return `<div class="u" data-i="${i}"><div class="r"><b>${TN[u.t]} ${u.a} م²</b><b style="color:var(--gold)">${r?fmt(u.p)+' / شهر':fmt(u.p)}</b></div>
+ ${r?'<div class="mu">إيجار شهري</div>':`<div class="mu">المقدمة ${u.d}% = ${fmt(u.p*u.d/100)}</div>
+ <div class="mo">القسط الشهري لمدة <select data-m><option>24</option><option selected>36</option><option>48</option><option>60</option></select> شهر: <b data-o="${u.p*(100-u.d)/100}">—</b></div>`}</div>`}
+function calc(){document.querySelectorAll('.u').forEach(e=>{const s=e.querySelector('[data-m]');if(s)e.querySelector('b[data-o]').textContent=fmt(Math.round(e.querySelector('b[data-o]').dataset.o/s.value/1e3)*1e3)})}
+function form(){$('#pn').innerHTML=`<div class="pb f"><button class="x" data-x style="left:auto;right:14px;position:static;float:left" aria-label="سكّر">×</button><h2>ضيف مجمع جديد</h2>
+ <label>اسم المجمع</label><input id="fn" placeholder="مثال: مجمع الريان">
+ <label>المحافظة</label><select id="fg">${GOVS.slice(1).map(g=>`<option>${g}</option>`).join('')}</select>
+ <div class="two"><div><label>النوع</label><select id="ft"><option value="house">دار</option><option value="villa">فيلا</option><option value="rent">إيجار</option></select></div>
+ <div><label>المساحة (م²)</label><input id="fa" type="number" value="150"></div></div>
+ <div class="two"><div><label>السعر (مليون دينار)</label><input id="fp" type="number" step="0.1" value="200"></div>
+ <div><label>المقدمة %</label><input id="fd" type="number" value="20"></div></div>
+ <button class="b p" style="margin-top:18px" data-s>احفظ المجمع</button></div>`;$('#sh').classList.add('on')}
+document.addEventListener('click',e=>{const t=e.target.closest('button,.sheet');if(!t)return;const d=t.dataset;
+ if(t.id==='gBtn')login('مستخدم Google',false);
+ else if(t.id==='aBtn')login('المدير',true);
+ else if(t.id==='out'){S.user=null;S.admin=false;save();show()}
+ else if(t.id==='add')form();
+ else if(d.g){S.gov=d.g;render()}
+ else if(d.t){S.type=d.t;render()}
+ else if(d.f){const id=+d.f;S.fav=S.fav.includes(id)?S.fav.filter(x=>x!==id):[...S.fav,id];save();render()}
+ else if(d.o&&t.classList.contains('cx'))detail(d.o);
+ else if('x' in d||t.classList.contains('sheet'))$('#sh').classList.remove('on');
+ else if(d.n)toast('انرسل طلب التفاوض للمجمع');
+ else if('s' in d){const n=$('#fn').value.trim(),p=+$('#fp').value*M;if(!n||!p)return toast('اكتب الاسم والسعر');
+  S.cx.unshift({id:Date.now(),n,g:$('#fg').value,u:[{t:$('#ft').value,a:+$('#fa').value,p:$('#ft').value==='rent'?Math.round(p/200):p,d:+$('#fd').value}]});
+  save();$('#sh').classList.remove('on');render();toast('انضاف المجمع')}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-m]'))calc()});
+$('#q').addEventListener('input',e=>{S.q=e.target.value.trim();render()});
+show();
+</script>
+</body>
+</html>
