@@ -297,20 +297,20 @@
     window.closeAuthModal = () => document.getElementById('authModal').classList.add('hidden');
     
     window.loginWithGoogle = async () => {
-        try {
-            // نحاول فتح نافذة منبثقة (ينجح في المتصفح العادي)
-            await signInWithPopup(auth, googleProvider);
-            closeAuthModal();
-        } catch (error) {
-            console.warn("Popup blocked, switching to redirect...", error);
-            // إذا فشلت (كما في التطبيق المثبت)، ننتقل للتوجيه (سيخرجك للمتصفح ويرجعك)
-            if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request' || error.code === 'auth/operation-not-supported-in-this-environment') {
-                await signInWithRedirect(auth, googleProvider);
-            } else {
-                showToast('حدث خطأ: ' + error.message, 'error');
-            }
+    try {
+        // 1. المحاولة الأولى: فتح نافذة منبثقة (Sign In With Popup)
+        await signInWithPopup(auth, googleProvider);
+        closeAuthModal();
+    } catch (error) {
+        // 2. المحاولة الثانية: إذا فشلت النافذة المنبثقة (Popup Blocked)، ننتقل للتوجيه (Redirect)
+        if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request' || error.code === 'auth/operation-not-supported-in-this-environment') {
+            showToast('جاري توجيهك لتسجيل الدخول...', 'info');
+            await signInWithRedirect(auth, googleProvider);
+        } else {
+            showToast('حدث خطأ: ' + error.message, 'error');
         }
-    };
+    }
+};
 
     window.handleLogout = async () => {
         try {
@@ -320,16 +320,19 @@
             console.error(error);
         }
     };
+// استقبال نتيجة تسجيل الدخول بعد العودة من جوجل
+getRedirectResult(auth).then((result) => {
+    if (result && result.user) {
+        showToast(`مرحباً بك ${result.user.displayName}!`, 'success');
+        closeAuthModal();
+    }
+}).catch((error) => {
+    console.error("Redirect Error:", error);
+    // هذا الخطأ متوقع في بيئة التطبيقات المثبتة، نتجاهله ونترك onAuthStateChanged يعمل
+});
 
-    // استقبال نتيجة تسجيل الدخول بعد العودة من جوجل
-    getRedirectResult(auth).then((result) => {
-        if (result && result.user) {
-            showToast(`مرحباً بك ${result.user.displayName}!`, 'success');
-            closeAuthModal();
-        }
-    }).catch((error) => {
-        console.error("Redirect Error:", error);
-    });
+// مراقبة حالة المستخدم
+onAuthStateChanged(auth, (user) => {
 
     // مراقبة حالة المستخدم
     onAuthStateChanged(auth, (user) => {
