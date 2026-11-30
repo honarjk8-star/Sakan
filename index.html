@@ -251,14 +251,14 @@
     <!-- سكربت Firebase -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // إعدادات Firebase الخاصة بك
         const firebaseConfig = {
             apiKey: "AIzaSyA9EK5-r7bDA8pX41wBW_2STHB6sO29-Lo",
             authDomain: "najafaap.firebaseapp.com",
-            projectId: "najafaap",
+            projectId: "najafaap"
             storageBucket: "najafaap.firebasestorage.app",
             messagingSenderId: "887865666423",
             appId: "1:887865666423:web:1bdeba6d8f02532a48cf72"
@@ -306,14 +306,14 @@
             }
         };
 
-        window.handleLogout = async () => {
-            try {
-                await signOut(auth);
-                showToast('تم تسجيل الخروج', 'info');
-            } catch (error) {
-                console.error(error);
-            }
-        };
+        window.loginWithGoogle = async () => {
+    try {
+        // استخدام التوجيه بدلاً من النافذة المنبثقة ليتوافق مع الهواتف والتطبيقات المثبتة
+        await signInWithRedirect(auth, googleProvider);
+    } catch (error) {
+        showToast('حدث خطأ في تسجيل الدخول: ' + error.message, 'error');
+    }
+};
 
         // مراقبة حالة المستخدم
         onAuthStateChanged(auth, (user) => {
