@@ -506,45 +506,67 @@
                 });
             });
         });
-
         window.submitReview = async (e) => {
-            e.preventDefault(); if (!currentUser) { openAuthModal(); return; }
-            const comment = document.getElementById('reviewComment').value.trim(); if (!comment) return;
-            
-            const btn = document.getElementById('submitReviewBtn'); btn.disabled = true; btn.innerHTML = 'جاري الحفظ...';
-            const overallRating = Number(((formRatings.services + formRatings.security + formRatings.construction + formRatings.value) / 4).toFixed(1));
-            
-            try {
-                await addDoc(collection(db, "reviews"), {
-                    compoundId: selectedCompoundId, userId: currentUser.uid, userName: currentUser.displayName,
-                    userPhoto: currentUser.photoURL, rating: overallRating, categories: { ...formRatings },
-                    comment: comment, createdAt: Date.now()
-                });
+    e.preventDefault(); 
+    if (!auth.currentUser) { openAuthModal(); return; }
+    
+    const comment = document.getElementById('reviewComment').value.trim(); 
+    if (!comment) return;
+    
+    const btn = document.getElementById('submitReviewBtn'); 
+    btn.disabled = true; 
+    btn.innerHTML = 'جاري الحفظ...';
+    
+    const overallRating = Number(((formRatings.services + formRatings.security + formRatings.construction + formRatings.value) / 4).toFixed(1));
+    
+    try {
+        // 1. محاولة حفظ التقييم
+        const reviewPromise = addDoc(collection(db, "reviews"), {
+            compoundId: selectedCompoundId, userId: auth.currentUser.uid, userName: auth.currentUser.displayName,
+            userPhoto: auth.currentUser.photoURL, rating: overallRating, categories: { ...formRatings },
+            comment: comment, createdAt: Date.now()
+        });
+        
+        const timeoutReview = new Promise((_, reject) => 
+            setTimeout(() => reject(new Error('انتهت مهلة الاتصال (Firebase لم يستجب)')), 10000)
+        );
 
-                const comp = compoundsData.find(c => c.id === selectedCompoundId);
-                if (comp) {
-                    const oldCount = comp.reviewCount || 0; const newCount = oldCount + 1;
-                    const newAvg = ((Number(comp.avgRating || 0) * oldCount) + overallRating) / newCount;
-                    const oldCats = comp.categoryRatings || { services: 5, security: 5, construction: 5, value: 5 };
-                    
-                    await updateDoc(doc(db, "compounds", selectedCompoundId), {
-                        avgRating: Number(newAvg.toFixed(1)), reviewCount: newCount,
-                        categoryRatings: {
-                            services: ((oldCats.services * oldCount) + formRatings.services) / newCount,
-                            security: ((oldCats.security * oldCount) + formRatings.security) / newCount,
-                            construction: ((oldCats.construction * oldCount) + formRatings.construction) / newCount,
-                            value: ((oldCats.value * oldCount) + formRatings.value) / newCount
-                        }
-                    });
+        await Promise.race([reviewPromise, timeoutReview]);
+
+        // 2. تحديث بيانات المجمع (المتوسط)
+        const comp = compoundsData.find(c => c.id === selectedCompoundId);
+        if (comp) {
+            const oldCount = comp.reviewCount || 0; const newCount = oldCount + 1;
+            const newAvg = ((Number(comp.avgRating || 0) * oldCount) + overallRating) / newCount;
+            const oldCats = comp.categoryRatings || { services: 5, security: 5, construction: 5, value: 5 };
+            
+            const updatePromise = updateDoc(doc(db, "compounds", selectedCompoundId), {
+                avgRating: Number(newAvg.toFixed(1)), reviewCount: newCount,
+                categoryRatings: {
+                    services: ((oldCats.services * oldCount) + formRatings.services) / newCount,
+                    security: ((oldCats.security * oldCount) + formRatings.security) / newCount,
+                    construction: ((oldCats.construction * oldCount) + formRatings.construction) / newCount,
+                    value: ((oldCats.value * oldCount) + formRatings.value) / newCount
                 }
-                document.getElementById('reviewComment').value = ''; showToast('تم نشر تقييمك بنجاح!', 'success');
-            } catch (error) {
-                showToast('خطأ في الحفظ: ' + error.message, 'error');
-            } finally {
-                btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> نشر التقييم';
-            }
-        };
-
+            });
+            
+            const timeoutUpdate = new Promise((_, reject) => 
+                setTimeout(() => reject(new Error('انتهت مهلة تحديث بيانات المجمع')), 10000)
+            );
+            
+            await Promise.race([updatePromise, timeoutUpdate]);
+        }
+        
+        document.getElementById('reviewComment').value = ''; 
+        showToast('تم نشر تقييمك بنجاح!', 'success');
+    } catch (error) {
+        console.error("Review Error:", error);
+        showToast('فشل النشر! السبب: ' + error.message, 'error');
+    } finally {
+        btn.disabled = false; 
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> نشر التقييم';
+    }
+};
         window.openAddCompoundModal = () => { if(isAdmin) document.getElementById('addCompoundModal').classList.remove('hidden'); };
         window.closeAddCompoundModal = () => document.getElementById('addCompoundModal').classList.add('hidden');
 
