@@ -253,8 +253,8 @@
     <!-- سكربت Firebase -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyA9EK5-r7bDA8pX41wBW_2STHB6sO29-Lo",
@@ -268,17 +268,17 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         
-        // إجبار Firebase على استخدام التخزين المحلي لحل مشكلة التطبيقات المثبتة (PWA)
         setPersistence(auth, browserLocalPersistence).catch((error) => {
             console.error("Persistence Error:", error);
         });
 
         const db = getFirestore(app);
-// إجبار Firebase على استخدام Long Polling لتجاوز حظر الشبكات
-db.settings({ 
-    experimentalForceLongPolling: true,
-    persistence: false 
-});
+        // حل مشكلة انقطاع الاتصال في شبكات معينة
+        db.settings({ 
+            experimentalForceLongPolling: true,
+            persistence: false 
+        });
+
         const googleProvider = new GoogleAuthProvider();
         googleProvider.setCustomParameters({ prompt: 'select_account' });
 
@@ -310,21 +310,16 @@ db.settings({
         window.loginWithGoogle = async () => {
             const btn = document.getElementById('googleLoginBtn');
             btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الاتصال...';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحويل...';
 
             try {
-                await signInWithPopup(auth, googleProvider);
-                closeAuthModal();
+                // استخدام التوجيه مباشرة (أفضل وأضمن حل للهواتف والتطبيقات)
+                await signInWithRedirect(auth, googleProvider);
             } catch (error) {
-                // إذا كان التطبيق مثبتاً (PWA)، ستفشل النافذة المنبثقة وننتقل للتوجيه
-                if (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment' || error.code === 'auth/cancelled-popup-request') {
-                    showToast('جاري توجيهك إلى جوجل...', 'info');
-                    await signInWithRedirect(auth, googleProvider);
-                } else {
-                    showToast('حدث خطأ: ' + error.message, 'error');
-                    btn.disabled = false;
-                    btn.innerHTML = '<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5"><span>تسجيل الدخول بواسطة Google</span>';
-                }
+                console.error("Login Error:", error);
+                showToast('حدث خطأ أثناء الدخول: ' + error.message, 'error');
+                btn.disabled = false;
+                btn.innerHTML = '<img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5"><span>تسجيل الدخول بواسطة Google</span>';
             }
         };
 
@@ -337,7 +332,7 @@ db.settings({
             }
         };
 
-        // استقبال نتيجة تسجيل الدخول بعد العودة من جوجل (للهواتف)
+        // استقبال نتيجة تسجيل الدخول بعد العودة من جوجل
         getRedirectResult(auth).then((result) => {
             if (result && result.user) {
                 showToast(`مرحباً بك ${result.user.displayName}!`, 'success');
@@ -388,8 +383,8 @@ db.settings({
         }
 
         function subscribeToData() {
-            const qCompounds = query(collection(db, "compounds"), orderBy("createdAt", "desc"));
-            unsubCompounds = onSnapshot(qCompounds, (snapshot) => {
+            const compoundsCol = collection(db, "compounds");
+            unsubCompounds = onSnapshot(compoundsCol, (snapshot) => {
                 compoundsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 document.getElementById('loadingGrid').classList.add('hidden');
                 renderCompounds();
@@ -399,7 +394,8 @@ db.settings({
                 document.getElementById('loadingGrid').classList.add('hidden');
             });
 
-            unsubReviews = onSnapshot(collection(db, "reviews"), (snapshot) => {
+            const reviewsCol = collection(db, "reviews");
+            unsubReviews = onSnapshot(reviewsCol, (snapshot) => {
                 reviewsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 if (selectedCompoundId) refreshModalContent(selectedCompoundId);
             });
@@ -511,79 +507,59 @@ db.settings({
                 });
             });
         });
+
         window.submitReview = async (e) => {
-    e.preventDefault(); 
-    if (!auth.currentUser) { openAuthModal(); return; }
-    
-    const comment = document.getElementById('reviewComment').value.trim(); 
-    if (!comment) return;
-    
-    const btn = document.getElementById('submitReviewBtn'); 
-    btn.disabled = true; 
-    btn.innerHTML = 'جاري الحفظ...';
-    
-    const overallRating = Number(((formRatings.services + formRatings.security + formRatings.construction + formRatings.value) / 4).toFixed(1));
-    
-    try {
-        // 1. محاولة حفظ التقييم
-        const reviewPromise = addDoc(collection(db, "reviews"), {
-            compoundId: selectedCompoundId, userId: auth.currentUser.uid, userName: auth.currentUser.displayName,
-            userPhoto: auth.currentUser.photoURL, rating: overallRating, categories: { ...formRatings },
-            comment: comment, createdAt: Date.now()
-        });
-        
-        const timeoutReview = new Promise((_, reject) => 
-            setTimeout(() => reject(new Error('انتهت مهلة الاتصال (Firebase لم يستجب)')), 10000)
-        );
-
-        await Promise.race([reviewPromise, timeoutReview]);
-
-        // 2. تحديث بيانات المجمع (المتوسط)
-        const comp = compoundsData.find(c => c.id === selectedCompoundId);
-        if (comp) {
-            const oldCount = comp.reviewCount || 0; const newCount = oldCount + 1;
-            const newAvg = ((Number(comp.avgRating || 0) * oldCount) + overallRating) / newCount;
-            const oldCats = comp.categoryRatings || { services: 5, security: 5, construction: 5, value: 5 };
+            e.preventDefault(); if (!currentUser) { openAuthModal(); return; }
+            const comment = document.getElementById('reviewComment').value.trim(); if (!comment) return;
             
-            const updatePromise = updateDoc(doc(db, "compounds", selectedCompoundId), {
-                avgRating: Number(newAvg.toFixed(1)), reviewCount: newCount,
-                categoryRatings: {
-                    services: ((oldCats.services * oldCount) + formRatings.services) / newCount,
-                    security: ((oldCats.security * oldCount) + formRatings.security) / newCount,
-                    construction: ((oldCats.construction * oldCount) + formRatings.construction) / newCount,
-                    value: ((oldCats.value * oldCount) + formRatings.value) / newCount
+            const btn = document.getElementById('submitReviewBtn'); btn.disabled = true; btn.innerHTML = 'جاري الحفظ...';
+            const overallRating = Number(((formRatings.services + formRatings.security + formRatings.construction + formRatings.value) / 4).toFixed(1));
+            
+            try {
+                await addDoc(collection(db, "reviews"), {
+                    compoundId: selectedCompoundId, userId: currentUser.uid, userName: currentUser.displayName,
+                    userPhoto: currentUser.photoURL, rating: overallRating, categories: { ...formRatings },
+                    comment: comment, createdAt: Date.now()
+                });
+
+                const comp = compoundsData.find(c => c.id === selectedCompoundId);
+                if (comp) {
+                    const oldCount = comp.reviewCount || 0; const newCount = oldCount + 1;
+                    const newAvg = ((Number(comp.avgRating || 0) * oldCount) + overallRating) / newCount;
+                    const oldCats = comp.categoryRatings || { services: 5, security: 5, construction: 5, value: 5 };
+                    
+                    await updateDoc(doc(db, "compounds", selectedCompoundId), {
+                        avgRating: Number(newAvg.toFixed(1)), reviewCount: newCount,
+                        categoryRatings: {
+                            services: ((oldCats.services * oldCount) + formRatings.services) / newCount,
+                            security: ((oldCats.security * oldCount) + formRatings.security) / newCount,
+                            construction: ((oldCats.construction * oldCount) + formRatings.construction) / newCount,
+                            value: ((oldCats.value * oldCount) + formRatings.value) / newCount
+                        }
+                    });
                 }
-            });
-            
-            const timeoutUpdate = new Promise((_, reject) => 
-                setTimeout(() => reject(new Error('انتهت مهلة تحديث بيانات المجمع')), 10000)
-            );
-            
-            await Promise.race([updatePromise, timeoutUpdate]);
-        }
-        
-        document.getElementById('reviewComment').value = ''; 
-        showToast('تم نشر تقييمك بنجاح!', 'success');
-    } catch (error) {
-        console.error("Review Error:", error);
-        showToast('فشل النشر! السبب: ' + error.message, 'error');
-    } finally {
-        btn.disabled = false; 
-        btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> نشر التقييم';
-    }
-};
+                document.getElementById('reviewComment').value = ''; showToast('تم نشر تقييمك بنجاح!', 'success');
+            } catch (error) {
+                showToast('خطأ في الحفظ: ' + error.message, 'error');
+            } finally {
+                btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> نشر التقييم';
+            }
+        };
+
         window.openAddCompoundModal = () => { if(isAdmin) document.getElementById('addCompoundModal').classList.remove('hidden'); };
         window.closeAddCompoundModal = () => document.getElementById('addCompoundModal').classList.add('hidden');
 
         window.submitNewCompound = async (e) => {
-            e.preventDefault(); if(!isAdmin) return;
+            e.preventDefault(); 
+            if(!isAdmin) { showToast('أنت لا تملك صلاحية الإضافة', 'error'); return; }
+            
             const btn = document.getElementById('saveCompoundBtn'); btn.disabled = true; btn.innerHTML = 'جاري الحفظ...';
 
             try {
                 const amenitiesRaw = document.getElementById('newCompAmenities').value;
                 const amenities = amenitiesRaw ? amenitiesRaw.split(/[,،]/).map(s => s.trim()).filter(Boolean) : ['كهرباء 24 ساعة', 'أمن وحراسة'];
                 
-                await addDoc(collection(db, "compounds"), {
+                const dataToSave = {
                     name: document.getElementById('newCompName').value.trim(),
                     district: document.getElementById('newCompDistrict').value,
                     price: document.getElementById('newCompPrice').value.trim(),
@@ -595,16 +571,18 @@ db.settings({
                     avgRating: 0, reviewCount: 0,
                     categoryRatings: { services: 0, security: 0, construction: 0, value: 0 },
                     createdAt: Date.now()
-                });
+                };
+
+                await addDoc(collection(db, "compounds"), dataToSave);
 
                 document.getElementById('newCompoundForm').reset(); closeAddCompoundModal();
                 showToast('تمت إضافة المجمع بنجاح!', 'success');
             } catch (error) {
-                showToast('خطأ في الإضافة: ' + error.message, 'error');
+                showToast('فشل الحفظ! السبب: ' + error.message, 'error');
             } finally {
                 btn.disabled = false; btn.innerHTML = 'حفظ في السحابة';
             }
         };
     </script>
 </body>
-                                </html>
+</html>
